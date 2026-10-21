@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your workspace — BookBooth</title>
+  <link rel="stylesheet" href="BookBooth.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="booking.css"><script src="owner-calendar.js" defer></script><script src="account.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header container"><a class="brand" href="/" aria-label="BookBooth home"><span class="brand-icon" aria-hidden="true">b.</span>BookBooth<span class="brand-dot">●</span></a><nav aria-label="Main navigation"><a href="/">Back to home</a><button class="nav-button" id="logout" hidden>Log out</button></nav></header>
+  <main class="container account-main" id="main">
+    <p id="message" class="notice" role="status" aria-live="polite" tabindex="-1" hidden></p>
+    <p id="loading">Opening your workspace…</p>
+    <noscript><p>This account system needs JavaScript. Please enable it and refresh the page.</p></noscript>
+    <section id="auth" class="auth-layout" hidden aria-labelledby="auth-heading">
+      <div class="auth-intro"><p class="eyebrow">YOUR BUSINESS STARTS WITH YOU</p><h1>A little less admin.<br><em>A lot more you.</em></h1><p class="intro">Create a home for your business, your services, and the hours that work for you.</p><ul class="benefits"><li>Your own business profile</li><li>Weekly hours, split shifts, and days off</li><li>Services with your prices and durations</li></ul><p class="local-note">This version runs on this computer. Your saved details stay in its local BookBooth database.</p></div>
+      <div class="auth-card"><div class="auth-switch" aria-label="Choose account action"><button id="show-register" type="button" aria-pressed="true">Create account</button><button id="show-login" type="button" aria-pressed="false">Log in</button></div>
+        <h2 id="auth-heading">Let’s make it yours.</h2>
+        <form id="register-form">
+          <label for="register-name">Your name</label><input id="register-name" name="ownerName" autocomplete="name" maxlength="100" required>
+          <label for="register-business">Business name</label><input id="register-business" name="businessName" autocomplete="organization" maxlength="120" placeholder="e.g. Northside Cuts" required>
+          <label for="register-category">Business type</label><select id="register-category" name="category" required><option value="">Choose your business type</option><option>Barber</option><option>Hair stylist</option><option>Beauty professional</option><option>Wellness professional</option><option>Other small business</option></select>
+          <label for="register-email">Email</label><input id="register-email" name="email" type="email" autocomplete="email" maxlength="254" required>
+          <label for="register-password">Password</label><input id="register-password" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-help" required><p id="password-help" class="field-help">At least 12 characters. A memorable passphrase works well.</p>
+          <label for="confirm-password">Confirm password</label><input id="confirm-password" name="confirm" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
+          <button class="button full-button" type="submit">Create my workspace <span aria-hidden="true">↗</span></button>
+        </form>
+        <form id="login-form" hidden>
+          <label for="login-email">Email</label><input id="login-email" name="email" type="email" autocomplete="username" maxlength="254" required>
+          <label for="login-password">Password</label><input id="login-password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+          <button class="button full-button" type="submit">Log in to my workspace <span aria-hidden="true">↗</span></button><p class="field-help">Password recovery isn’t available in this local version.</p>
+        </form>
+      </div>
+    </section>
+    <section id="dashboard" hidden aria-labelledby="workspace-title">
+      <div class="workspace-heading"><div><p class="eyebrow">YOUR BUSINESS. YOUR SCHEDULE.</p><h1 id="workspace-title">Your workspace</h1><p id="account-email" class="muted"></p></div><span class="workspace-badge">Owner workspace</span></div>
+      <div class="workspace-summary"><div><span>Working days</span><strong id="summary-days">0 / 7</strong></div><div><span>Weekly availability</span><strong id="summary-hours">0 hours</strong></div><div><span>Your services</span><strong id="summary-services">0</strong></div><div><span>Time zone</span><strong id="summary-zone">—</strong></div></div>
+      <section class="panel owner-calendar" id="owner-schedule" aria-labelledby="owner-schedule-title">
+        <div class="calendar-toolbar"><div><p class="eyebrow">A CLEARER VIEW OF YOUR DAY</p><h2 id="owner-schedule-title">Your appointments</h2><p id="calendar-zone" class="field-help"></p></div><div class="calendar-actions"><button type="button" id="calendar-today" class="secondary-button">Today</button><button type="button" id="calendar-refresh" class="secondary-button">Refresh</button></div></div>
+        <div class="calendar-navigation"><button type="button" id="calendar-prev" class="calendar-arrow" aria-label="Previous week">←</button><div><label for="calendar-date">View a date</label><input id="calendar-date" type="date"></div><button type="button" id="calendar-next" class="calendar-arrow" aria-label="Next week">→</button><p id="calendar-count" class="muted"></p></div>
+        <p id="calendar-message" class="notice" role="status" hidden></p><div class="owner-week" id="owner-week" aria-label="Choose a day"></div>
+        <div class="daily-heading"><h3 id="selected-day-title"></h3><p id="day-working-hours" class="field-help"></p></div>
+        <div id="owner-appointments" class="owner-appointments" aria-live="polite"></div>
+        <p class="field-help">Payments are collected in person. Cancelling an appointment frees the slot; please contact the client yourself, as notifications are not sent yet.</p>
+      </section>
+      <form id="business-form">
+        <div class="dashboard-layout"><aside class="workspace-nav" aria-label="Workspace sections"><a href="#owner-schedule">Your appointments</a><a href="#business-details">01 &nbsp; Business details</a><a href="#availability">02 &nbsp; Your availability</a><a href="#services">03 &nbsp; Your services</a><p>Your login and client details stay private. Enable guest bookings to publish your business details and service menu.</p></aside><div class="workspace-sections">
+          <section class="panel" id="business-details" aria-labelledby="details-title"><div class="panel-heading"><div><p class="eyebrow">THE FACE OF YOUR BUSINESS</p><h2 id="details-title">Business details</h2></div><span aria-hidden="true">01</span></div>
+            <div class="form-grid"><div><label for="owner-name">Your name</label><input id="owner-name" name="ownerName" autocomplete="name" maxlength="100" required></div><div><label for="business-name">Business name</label><input id="business-name" name="businessName" autocomplete="organization" maxlength="120" required></div><div><label for="business-category">Business type</label><select id="business-category" name="category" required><option>Barber</option><option>Hair stylist</option><option>Beauty professional</option><option>Wellness professional</option><option>Other small business</option></select></div><div><label for="business-phone">Phone <span>(optional)</span></label><input id="business-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div><div class="span-two"><label for="business-address">Business address <span>(optional)</span></label><input id="business-address" name="address" autocomplete="street-address" maxlength="250"></div><div><label for="business-website">Website <span>(optional)</span></label><input id="business-website" name="website" type="url" placeholder="https://your-business.com" maxlength="300"></div><div><label for="business-timezone">Your time zone</label><select id="business-timezone" name="timezone" required aria-describedby="zone-help"></select><p class="field-help" id="zone-help">All weekly hours use this local time zone.</p></div><div class="span-two"><label for="business-bio">About your business <span>(optional)</span></label><textarea id="business-bio" name="bio" rows="4" maxlength="1200" placeholder="Tell clients about your craft, your experience, and what makes your business yours."></textarea></div></div>
+          </section>
+            <div class="booking-publish"><label class="publish-toggle" for="booking-enabled"><input id="booking-enabled" type="checkbox"> Accept guest bookings</label><p class="field-help">When enabled and saved, your business name, type, description, address, phone, website, and services appear on your booking page and in the business directory. Your login email, owner name, and client details stay private.</p><label for="public-booking-link">Your booking link</label><div class="share-link-row"><input id="public-booking-link" readonly><a id="open-booking-page" class="secondary-button" target="_blank" rel="noopener">Open page ↗</a></div><p id="publishing-status" class="field-help"></p></div>
+          <section class="panel" id="availability" aria-labelledby="availability-title"><div class="panel-heading"><div><p class="eyebrow">MAKE TIME WORK FOR YOU</p><h2 id="availability-title">Weekly availability</h2></div><span aria-hidden="true">02</span></div><p class="section-help">Choose your working hours for each day. Add a second period to leave a break between shifts. Turn a day off when you’re unavailable.</p><div id="weekly-hours"></div><p class="field-help">Up to four periods per day. Overnight shifts must be split across two days. Existing appointments keep their original time when you change your weekly hours. Date-specific time off is not included yet.</p></section>
+          <section class="panel" id="services" aria-labelledby="services-title"><div class="panel-heading"><div><p class="eyebrow">YOUR CRAFT, YOUR MENU</p><h2 id="services-title">Services &amp; prices</h2></div><span aria-hidden="true">03</span></div><p class="section-help">Add what you offer and how much time each appointment needs. Prices are in Canadian dollars (CAD).</p><div id="service-list"></div><p class="empty-state" id="no-services">Your menu is a blank canvas. Add your first service below.</p><button type="button" class="secondary-button" id="add-service">+ Add a service</button></section>
+          <div class="save-bar"><p id="save-status" role="status" aria-live="polite">Your details are saved.</p><button type="submit" class="button" id="save-business">Save changes <span aria-hidden="true">↗</span></button></div>
+        </div></div>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer container"><a class="brand" href="/">BookBooth<span class="brand-dot">●</span></a><p>Your business. Your schedule.</p><span>© 2026 BookBooth</span></footer>
+</body>
+</html>
+
+
