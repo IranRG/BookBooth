@@ -14,6 +14,7 @@ export function openStore(folder) {
   }
 
   function read() {
+    // The file contains text; parsing it gives the server the users, sessions and bookings arrays.
     const data = JSON.parse(readFileSync(file, 'utf8'));
     if (!Array.isArray(data.users) || !Array.isArray(data.sessions) || !Array.isArray(data.bookings)) {
       throw new Error('Invalid BookBooth data file. Restore a backup before starting.');

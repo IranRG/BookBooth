@@ -16,6 +16,7 @@ for (const day of DAYS) {
     const weekend = day === 'saturday' || day === 'sunday';
     DEFAULT_HOURS[day] = weekend ? [] : [{ start: '09:00', end: '17:00' }];
 }
+// Only these files can be served to a browser. The private JSON store is not on this list.
 const FILES = new Map([
     ['/', ['BookBooth.html', 'text/html']], ['/BookBooth.html', ['BookBooth.html', 'text/html']],
     ['/BookBooth.css', ['BookBooth.css', 'text/css']], ['/account', ['account.html', 'text/html']],
@@ -170,6 +171,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
             check(entry.count <= max, 'Too many account attempts. Try again in 15 minutes.', 429);
         }
     }
+    // The cookie identifies a session. Look up its owner only if the stored session has not expired.
     function session(req) {
         const entry = (req.headers.cookie || '').split(';').map(s => s.trim()).find(s => s.startsWith(`${cookieName}=`));
         if (!entry)
@@ -195,6 +197,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
         };
     }
     const serviceVersion = service => hash(JSON.stringify(service));
+    // Build the public listing from selected fields so guests never receive login or client records.
     function guestBusiness(owner) {
         const { businessName, category, phone, address, website, bio, timezone } = owner.profile;
         const today = localParts(Date.now(), timezone).date;
@@ -318,6 +321,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                         const selected = slotsFor(fresh, service, date).find(slot => Date.parse(slot.start) === start);
                         check(selected, 'That time is no longer available. Please choose another slot.', 409);
                         const id = randomBytes(8).toString('hex');
+                        // Keep the agreed service, duration and price with the booking even if the owner edits the menu later.
                         const booked = {
                             id,
                             user_id: fresh.id,
@@ -350,6 +354,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                     check(validDate(date), 'Choose a valid calendar date.');
                     const end = addDays(date, 7);
                     const bookings = store.read().bookings.filter(booking => {
+                        // Use the signed-in owner to filter the calendar before returning any guest details.
                         if (booking.user_id !== owner.id)
                             return false;
                         const day = localParts(booking.starts_at, zone).date;
@@ -385,6 +390,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                         check(input.password.length >= 12, 'Use a password with at least 12 characters.');
                         const profile = profileValue(input.profile);
                         const salt = randomBytes(16).toString('hex');
+                        // Store the salted password hash. At login, hash the submitted password with the same salt to compare.
                         const derived = (await scrypt(input.password, salt, 64)).toString('hex');
                         const data = store.read();
                         check(!data.users.some(owner => owner.email === email), 'An account with that email already exists. Please log in.', 409);

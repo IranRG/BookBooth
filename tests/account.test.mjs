@@ -29,12 +29,14 @@ async function stop(app) {
 function client(app) {
     const base = `http://127.0.0.1:${app.address().port}`;
     return async (url, { method = 'GET', body, cookie, origin = base, raw, headers = {} } = {}) => {
-        const response = await fetch(base + url, { method, headers: {
+        const response = await fetch(base + url, {
+            method, headers: {
                 ...(body || raw ? { 'Content-Type': 'application/json' } : {}),
                 ...(method !== 'GET' ? { Origin: origin } : {}),
                 ...(cookie ? { Cookie: cookie } : {}),
                 ...headers
-            }, body: raw ?? (body ? JSON.stringify(body) : undefined) });
+            }, body: raw ?? (body ? JSON.stringify(body) : undefined)
+        });
         const text = await response.text();
         let data;
         try {
@@ -81,12 +83,14 @@ test('accounts, persistence, validation, sessions, and access isolation', async 
         const b = await request('/api/register', { method: 'POST', body: { email: 'second@example.test', password, profile: { ...profile, businessName: 'Other Shop' } } });
         assert.equal(b.status, 201);
         const hours = { ...a.data.hours, monday: [{ start: '09:00', end: '12:00' }, { start: '13:00', end: '17:00' }], friday: [] };
-        const update = { profile: {
+        const update = {
+            profile: {
                 ...profile,
                 businessName: 'Saved Business',
                 phone: '555-0100',
                 bio: 'My independent business'
-            }, hours, services: [{ name: 'Fade', duration: 30, priceCents: 3500 }] };
+            }, hours, services: [{ name: 'Fade', duration: 30, priceCents: 3500 }]
+        };
         assert.equal((await request('/api/business', { method: 'PUT', body: update })).status, 401);
         const saved = await request('/api/business', { method: 'PUT', cookie: a.cookie, body: update });
         assert.equal(saved.status, 200);

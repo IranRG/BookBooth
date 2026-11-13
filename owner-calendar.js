@@ -75,6 +75,7 @@
       for (const shift of owner.hours[day.toLowerCase()]) { starts.push(minutes(shift.start)); ends.push(minutes(shift.end)); }
     }
     for (const visit of booked) { starts.push(localParts(visit.start).minute); ends.push(localParts(visit.end).minute); }
+    // Include both working hours and booked visits: a later change to working hours must not hide a booking.
     const first=starts.length ? Math.floor(Math.min(...starts)/60)*60 : 540;
     const last=ends.length ? Math.ceil(Math.max(...ends)/60)*60 : 1020;
     const scale=1; // One minute = one pixel; a 45-minute visit is 45 pixels tall.
@@ -94,6 +95,7 @@
       for (const visit of booked) {
         const start=localParts(visit.start); if(start.date!==date) continue;
         const button=element('button','visit-block');button.type='button';
+        // Measure from the first displayed hour: 10:15 is 75 minutes below a 9:00 start.
         button.style.top=(start.minute-first)*scale+'px';button.style.height=visit.duration*scale+'px';
         const description=clock(start.minute)+' · '+visit.serviceName+' · '+visit.guestName;
         button.title=description;button.setAttribute('aria-label',days[i]+' '+description);
@@ -114,6 +116,7 @@
 
   async function refresh() {
     if(!owner) return;
+    // If the owner switches weeks before this request finishes, only the latest response should be drawn.
     const mine=++generation; find('#calendar-refresh').disabled=true;
     try { const data=await request('/api/appointments?date='+week); if(mine===generation){render(data.appointments);say('');} }
     catch(error){if(mine===generation){find('#owner-timetable').replaceChildren();find('#cancelled-list').hidden=true;find('#calendar-count').textContent='';say(error.message,true);}}

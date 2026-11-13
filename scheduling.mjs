@@ -58,6 +58,7 @@ export function availableSlots({ date, zone, hours, duration, bookings = [], now
     const day = new Intl.DateTimeFormat('en-US', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`)).toLowerCase();
     const slots = [];
     for (const period of hours[day] || []) {
+        // Try starts 15 minutes apart. The full service must fit before this work period ends.
         for (let minute = minutes(period.start); minute + duration <= minutes(period.end); minute += 15) {
             const start = localInstant(date, clock(minute), zone);
             if (start === null || start <= now)
@@ -66,6 +67,7 @@ export function availableSlots({ date, zone, hours, duration, bookings = [], now
             // Do not span a clock change: the displayed and actual duration must match.
             if (endLocal.date !== date || minutes(endLocal.time) !== minute + duration)
                 continue;
+            // A 9:00-9:30 visit blocks 9:15 but allows 9:30. Strict comparisons let appointments touch at the ends.
             if (bookings.some(b => b.starts_at < end && b.ends_at > start && b.status !== 'cancelled'))
                 continue;
             slots.push({ start: new Date(start).toISOString(), end: new Date(end).toISOString(), time: clock(minute) });

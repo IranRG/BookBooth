@@ -65,6 +65,7 @@ async function api(url, method = 'GET', body) {
     }
     return data;
 }
+// Remember unsaved edits so leaving the page does not silently discard them.
 function markDirty() {
     dirty = true;
     $('#save-status').textContent = 'You have unsaved changes.';
@@ -146,6 +147,7 @@ function renderDay(container, day, periods) {
     container.append(add);
     periods.forEach(period => addPeriod(container, day, period));
 }
+// Build editable rows from saved hours. Two periods on one day leave room for a break.
 function renderHours(hours) {
     $('#weekly-hours').replaceChildren();
     for (const day of DAYS) {
@@ -194,6 +196,7 @@ function serviceState() {
     $('#no-services').hidden = count > 0;
     $('#add-service').disabled = count >= 30;
 }
+// Read the rows back into the weekly schedule for saving. A day off has an empty list.
 function collectHours() {
     const weeklyHours = {};
     for (const day of DAYS) {
@@ -225,6 +228,7 @@ function summary() {
     $('#summary-services').textContent = String($('#service-list').children.length);
     $('#summary-zone').textContent = $('#business-timezone').value.replaceAll('_', ' ');
 }
+// Fill the owner workspace with saved settings, then load appointments for the calendar.
 function showDashboard(data) {
     user = data;
     dirty = false;

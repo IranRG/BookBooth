@@ -64,6 +64,7 @@ function review() {
     getElement('#booking-review').textContent = s && selectedSlot ? `${s.name} · ${s.duration} min · ${money(s.priceCents)} CAD — ${visitLabel(selectedSlot.start)}` : 'Choose a service and an available time.';
     getElement('#confirm-booking').disabled = !s || !selectedSlot || submitting;
 }
+// Changing the service or date replaces the available times. Selecting a time does not reserve it.
 async function loadSlots() {
     const generation = ++slotsGeneration;
     selectedSlot = null;
@@ -78,6 +79,7 @@ async function loadSlots() {
     getElement('#slot-help').textContent = 'Checking availability…';
     try {
         const data = await bookingApi(`/api/public/businesses/${business.slug}/slots?service=${encodeURIComponent(s.id)}&date=${encodeURIComponent(date)}`);
+        // Ignore a slow reply for an earlier selection so Monday never overwrites Tuesday.
         if (generation !== slotsGeneration)
             return;
         getElement('#slot-help').textContent = data.slots.length ? `Times in ${business.timezone.replaceAll('_', ' ')}.` : 'No openings. Try another date or service.';
@@ -142,6 +144,7 @@ getElement('#guest-booking-form').addEventListener('submit', async (event) => {
         guestPhone: values.guestPhone,
         notes: values.notes
     };
+    // Reuse the request key for an unchanged retry, for example if the confirmation response was lost.
     const attempt = JSON.stringify(payload);
     if (lastAttempt && lastAttempt !== attempt)
         requestKey = crypto.randomUUID();
