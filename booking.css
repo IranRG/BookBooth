@@ -533,3 +533,38 @@
     padding:20px;
   }
 }
+
+/* Weekly timetable: on narrow screens only the calendar scrolls sideways. */
+.table-scroll { overflow: auto; max-height: 65vh; border: 1px solid var(--line); border-radius: 7px; }
+.week-table { display: grid; grid-template-columns: 72px repeat(7, minmax(105px, 1fr)); min-width: 807px; }
+.time-axis { position: sticky; left: 0; z-index: 2; background: #fffefa; }
+.day-label { position: sticky; top: 0; z-index: 1; background: #f5f5ed; border-bottom: 1px solid var(--line); padding: 9px 3px; text-align: center; font-size: 12px; font-weight: 600; }
+.day-label.is-today { background: var(--green); color: white; }
+.day-column { border-left: 1px solid var(--line); min-width: 0; }
+.day-lane, .time-labels { position: relative; }
+.day-lane { background: #f0efe9; }
+.open-shift { position: absolute; width: 100%; background: #fffefa; }
+.day-lane::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(to bottom, #d8dcd2 0 1px, transparent 1px 60px); }
+.hour-label { position: absolute; right: 6px; padding-top: 2px; font-size: 10px; color: var(--muted); }
+.visit-block { position: absolute; z-index: 1; left: 2px; right: 2px; display: block; overflow: hidden; padding: 0 4px; text-align: left; border: 1px solid #96ad8e; border-left: 3px solid #597750; border-radius: 4px; color: var(--ink); background: #dfebd8; font: 11px/1.2 inherit; }
+.visit-block strong, .visit-block span { display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: 11px; line-height: 1.2; }
+.visit-block:hover, .visit-block:focus-visible { background: #cdddbe; }
+#visit-dialog { width: min(420px, 92%); padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: #fffefa; color: var(--ink); overflow-wrap: anywhere; }
+#visit-dialog::backdrop { background: #26352d66; }
+#visit-dialog form { float: right; }
+#visit-dialog h3 { padding-right: 68px; }
+#visit-dialog .secondary-button { margin: 0; }
+#visit-info p { font-size: 14px; margin: 8px 0; }
+#cancelled-list { margin-top: 12px; }
+.cancelled-entry { border: 0; background: transparent; text-decoration: underline; color: var(--ink); }
+.workspace-settings > summary { cursor: pointer; padding: 14px 0; font-size: 18px; font-weight: 600; }
+.workspace-settings[open] > summary { margin-bottom: 12px; }
+
+/* A single column keeps service selection, guest details and review in order. */
+.guest-booking-layout { max-width: 700px; }
+#business-details-disclosure { margin-bottom: 20px; }
+#business-details-disclosure summary { cursor: pointer; font-weight: 600; }
+#business-details-disclosure p { margin: 6px 0; }
+#business-details-disclosure p:empty { display: none; }
+.guest-flow .panel h2 { font-size: 24px; margin-bottom: 16px; }
+.guest-flow label[for="booking-date"] { margin-top: 16px; }

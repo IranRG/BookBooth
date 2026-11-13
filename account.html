@@ -26,24 +26,12 @@
       <noscript>
         <p>This account system needs JavaScript. Please enable it and refresh the page.</p></noscript>
       <section id="auth" class="auth-layout" hidden aria-labelledby="auth-heading">
-        <div class="auth-intro">
-          <p class="eyebrow">YOUR BUSINESS STARTS WITH YOU</p>
-          <h1>A little less admin.<br><em>A lot more you.</em>
-          </h1>
-          <p class="intro">Create a home for your business, your services, and the hours that work for you.</p>
-          <ul class="benefits">
-            <li>Your own business profile</li>
-            <li>Weekly hours, split shifts, and days off</li>
-            <li>Services with your prices and durations</li>
-          </ul>
-          <p class="local-note">This version runs on this computer. Your saved details stay in its private BookBooth data file.</p>
-        </div>
         <div class="auth-card">
           <div class="auth-switch" aria-label="Choose account action">
             <button id="show-register" type="button" aria-pressed="true">Create account</button>
             <button id="show-login" type="button" aria-pressed="false">Log in</button>
           </div>
-          <h2 id="auth-heading">Let’s make it yours.</h2>
+          <h1 id="auth-heading">Let’s make it yours.</h1>
           <form id="register-form">
             <label for="register-name">Your name</label>
             <input id="register-name" name="ownerName" autocomplete="name" maxlength="100" required>
@@ -82,27 +70,17 @@
       <section id="dashboard" hidden aria-labelledby="workspace-title">
         <div class="workspace-heading">
           <div>
-            <p class="eyebrow">YOUR BUSINESS. YOUR SCHEDULE.</p>
+
             <h1 id="workspace-title">Your workspace</h1>
             <p id="account-email" class="muted">
             </p>
-          </div><span class="workspace-badge">Owner workspace</span>
-        </div>
-        <div class="workspace-summary">
-          <div><span>Working days</span><strong id="summary-days">0 / 7</strong>
-          </div>
-          <div><span>Weekly availability</span><strong id="summary-hours">0 hours</strong>
-          </div>
-          <div><span>Your services</span><strong id="summary-services">0</strong>
-          </div>
-          <div><span>Time zone</span><strong id="summary-zone">—</strong>
           </div>
         </div>
         <section class="panel owner-calendar" id="owner-schedule" aria-labelledby="owner-schedule-title">
           <div class="calendar-toolbar">
             <div>
-              <p class="eyebrow">A CLEARER VIEW OF YOUR DAY</p>
-              <h2 id="owner-schedule-title">Your appointments</h2>
+
+              <h2 id="owner-schedule-title">Weekly schedule</h2>
               <p id="calendar-zone" class="field-help">
               </p>
             </div>
@@ -114,7 +92,7 @@
           <div class="calendar-navigation">
             <button type="button" id="calendar-prev" class="calendar-arrow" aria-label="Previous week">←</button>
             <div>
-              <label for="calendar-date">View a date</label>
+              <label for="calendar-date">Week of</label>
               <input id="calendar-date" type="date">
             </div>
             <button type="button" id="calendar-next" class="calendar-arrow" aria-label="Next week">→</button>
@@ -123,28 +101,34 @@
           </div>
           <p id="calendar-message" class="notice" role="status" hidden>
           </p>
-          <div class="owner-week" id="owner-week" aria-label="Choose a day">
-          </div>
-          <div class="daily-heading">
-            <h3 id="selected-day-title">
-            </h3>
-            <p id="day-working-hours" class="field-help">
-            </p>
-          </div>
-          <div id="owner-appointments" class="owner-appointments" aria-live="polite">
-          </div>
-          <p class="field-help">Payments are collected in person. Cancelling an appointment frees the slot; please contact the client yourself, as notifications are not sent yet.</p>
+          <div id="owner-timetable" class="table-scroll" tabindex="0" role="region" aria-label="Weekly appointment timetable"></div>
+          <details id="cancelled-list" hidden><summary>Cancelled appointments</summary><ul></ul></details>
+          <dialog id="visit-dialog" aria-labelledby="visit-title">
+            <form method="dialog"><button class="secondary-button" aria-label="Close appointment details">Close</button></form>
+            <h3 id="visit-title">Appointment</h3>
+            <div id="visit-info"></div>
+            <button type="button" class="cancel-appointment" id="cancel-visit">Cancel appointment</button>
+          </dialog>
         </section>
+        <details class="workspace-settings"><summary>Business settings</summary>
+        <div class="workspace-summary">
+          <div><span>Working days</span><strong id="summary-days">0 / 7</strong>
+          </div>
+          <div><span>Weekly availability</span><strong id="summary-hours">0 hours</strong>
+          </div>
+          <div><span>Your services</span><strong id="summary-services">0</strong>
+          </div>
+          <div><span>Time zone</span><strong id="summary-zone">—</strong>
+          </div>
+        </div>
         <form id="business-form">
-          <div class="dashboard-layout">
-            <aside class="workspace-nav" aria-label="Workspace sections"><a href="#owner-schedule">Your appointments</a><a href="#business-details">01 &nbsp; Business details</a><a href="#availability">02 &nbsp; Your availability</a><a href="#services">03 &nbsp; Your services</a>
-              <p>Your login and client details stay private. Enable guest bookings to publish your business details and service menu.</p>
-            </aside>
+          <div>
+            
             <div class="workspace-sections">
               <section class="panel" id="business-details" aria-labelledby="details-title">
                 <div class="panel-heading">
                   <div>
-                    <p class="eyebrow">THE FACE OF YOUR BUSINESS</p>
+
                     <h2 id="details-title">Business details</h2>
                   </div><span aria-hidden="true">01</span>
                 </div>
@@ -199,7 +183,7 @@
               <div class="booking-publish">
                 <label class="publish-toggle" for="booking-enabled">
                   <input id="booking-enabled" type="checkbox"> Accept guest bookings</label>
-                <p class="field-help">When enabled and saved, your business name, type, description, address, phone, website, and services appear on your booking page and in the business directory. Your login email, owner name, and client details stay private.</p>
+                <p class="field-help">Publishes your business details and services. Your login and client details stay private.</p>
                 <label for="public-booking-link">Your booking link</label>
                 <div class="share-link-row">
                   <input id="public-booking-link" readonly><a id="open-booking-page" class="secondary-button" target="_blank" rel="noopener">Open page ↗</a>
@@ -210,11 +194,11 @@
               <section class="panel" id="availability" aria-labelledby="availability-title">
                 <div class="panel-heading">
                   <div>
-                    <p class="eyebrow">MAKE TIME WORK FOR YOU</p>
+
                     <h2 id="availability-title">Weekly availability</h2>
                   </div><span aria-hidden="true">02</span>
                 </div>
-                <p class="section-help">Choose your working hours for each day. Add a second period to leave a break between shifts. Turn a day off when you’re unavailable.</p>
+                <p class="section-help">Add separate shifts to leave time for breaks.</p>
                 <div id="weekly-hours">
                 </div>
                 <p class="field-help">Up to four periods per day. Overnight shifts must be split across two days. Existing appointments keep their original time when you change your weekly hours. Date-specific time off is not included yet.</p>
@@ -222,14 +206,14 @@
               <section class="panel" id="services" aria-labelledby="services-title">
                 <div class="panel-heading">
                   <div>
-                    <p class="eyebrow">YOUR CRAFT, YOUR MENU</p>
+
                     <h2 id="services-title">Services &amp; prices</h2>
                   </div><span aria-hidden="true">03</span>
                 </div>
-                <p class="section-help">Add what you offer and how much time each appointment needs. Prices are in Canadian dollars (CAD).</p>
+                <p class="section-help">Prices in CAD.</p>
                 <div id="service-list">
                 </div>
-                <p class="empty-state" id="no-services">Your menu is a blank canvas. Add your first service below.</p>
+                <p class="empty-state" id="no-services">No services yet.</p>
                 <button type="button" class="secondary-button" id="add-service">+ Add a service</button>
               </section>
               <div class="save-bar">
@@ -240,6 +224,7 @@
             </div>
           </div>
         </form>
+        </details>
       </section>
     </main>
     <footer class="site-footer container"><a class="brand" href="/">BookBooth<span class="brand-dot">●</span></a>

@@ -75,13 +75,12 @@ async function loadSlots() {
         getElement('#slot-help').textContent = 'Choose a service and date to see available times.';
         return;
     }
-    getElement('#service-description').textContent = `${s.duration} minutes · ${money(s.priceCents)} CAD · Pay in person`;
     getElement('#slot-help').textContent = 'Checking availability…';
     try {
         const data = await bookingApi(`/api/public/businesses/${business.slug}/slots?service=${encodeURIComponent(s.id)}&date=${encodeURIComponent(date)}`);
         if (generation !== slotsGeneration)
             return;
-        getElement('#slot-help').textContent = data.slots.length ? `All times are in ${business.timezone.replaceAll('_', ' ')}. Slots are confirmed when you finish booking.` : 'No times are available for this service on this day. Try another date or service.';
+        getElement('#slot-help').textContent = data.slots.length ? `Times in ${business.timezone.replaceAll('_', ' ')}.` : 'No openings. Try another date or service.';
         for (const slot of data.slots) {
             const label = makeElement('label', 'slot-choice'), input = document.createElement('input');
             input.type = 'radio';
@@ -105,15 +104,12 @@ function displayBusiness(data) {
     business = data;
     getElement('#booking-loading').hidden = true;
     getElement('#booking-workspace').hidden = false;
-    getElement('#page-title').textContent = 'Your next good moment.';
-    getElement('#page-intro').textContent = 'A service you love. A time that fits. No account needed.';
-    getElement('#business-monogram').textContent = data.businessName.slice(0, 2).toUpperCase();
-    getElement('#business-name').textContent = data.businessName;
+    getElement('#page-title').textContent = data.businessName;
+    getElement('#page-intro').hidden = true;
     getElement('#business-category').textContent = data.category;
     getElement('#business-bio').textContent = data.bio;
     getElement('#business-address').textContent = data.address;
     getElement('#business-phone').textContent = data.phone ? `Contact: ${data.phone}` : '';
-    getElement('#business-zone').textContent = `Business time zone: ${data.timezone.replaceAll('_', ' ')}`;
     const select = getElement('#booking-service');
     select.replaceChildren();
     for (const s of data.services) {
@@ -178,7 +174,7 @@ getElement('#guest-booking-form').addEventListener('submit', async (event) => {
     finally {
         submitting = false;
         controls.forEach(n => n.disabled = false);
-        getElement('#confirm-booking').textContent = 'Confirm booking ↗';
+        getElement('#confirm-booking').textContent = 'Confirm booking';
         review();
     }
 });
@@ -201,13 +197,13 @@ getElement('#book-another').addEventListener('click', () => {
         const businesses = await bookingApi('/api/public/businesses'), directory = getElement('#business-directory');
         directory.hidden = false;
         if (!businesses.length) {
-            directory.append(makeElement('p', 'empty-state', 'No businesses are accepting bookings yet. Business owners can enable guest bookings from their workspace.'));
+            directory.append(makeElement('p', 'empty-state', 'No businesses are accepting bookings yet.'));
             return;
         }
         for (const item of businesses) {
             const card = makeElement('article', 'panel directory-card');
-            card.append(makeElement('p', 'eyebrow', item.category), makeElement('h2', '', item.businessName), makeElement('p', '', item.bio || 'Find your next appointment.'), makeElement('p', 'muted', item.address || item.timezone.replaceAll('_', ' ')));
-            const link = makeElement('a', 'button', 'View services & times ↗');
+            card.append(makeElement('p', 'eyebrow', item.category), makeElement('h2', '', item.businessName), makeElement('p', 'muted', item.address || item.timezone.replaceAll('_', ' ')));
+            const link = makeElement('a', 'button', 'View times');
             link.href = `/book?business=${encodeURIComponent(item.slug)}`;
             card.append(link);
             directory.append(card);

@@ -1,174 +1,144 @@
 (() => {
-    const q = s => document.querySelector(s), make = (tag, cls, text) => {
-        const n = document.createElement(tag);
-        if (cls)
-            n.className = cls;
-        if (text !== undefined)
-            n.textContent = text;
-        return n;
-    };
-    let owner = null, selected = '', week = '', appointments = [], generation = 0;
-    const add = (date, days) => new Date(Date.parse(`${date}T12:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
-    const dateInZone = stamp => {
-        const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', {
-            timeZone: owner.profile.timezone,
-            year: 'numeric',
-            month: '2-digit',
-            day: '2-digit'
-        }).formatToParts(new Date(stamp)).map(p => [p.type, p.value]));
-        return `${p.year}-${p.month}-${p.day}`;
-    };
-    const dayText = date => new Intl.DateTimeFormat('en-CA', {
-        timeZone: 'UTC',
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric'
-    }).format(new Date(`${date}T12:00:00Z`));
-    const time = stamp => new Intl.DateTimeFormat('en-CA', { timeZone: owner.profile.timezone, hour: 'numeric', minute: '2-digit' }).format(new Date(stamp));
-    const money = cents => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(cents / 100);
-    function startOfWeek(date) {
-        const day = new Date(`${date}T12:00:00Z`).getUTCDay();
-        return add(date, -((day + 6) % 7));
+  const find = selector => document.querySelector(selector);
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  let owner, week, selectedDate, selectedVisit;
+  let generation = 0;
+
+  function element(tag, className, text) {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+  function addDays(date, days) {
+    return new Date(Date.parse(date + 'T12:00:00Z') + days * 86400000).toISOString().slice(0, 10);
+  }
+  function localParts(instant) {
+    const format = new Intl.DateTimeFormat('en-CA', { timeZone: owner.profile.timezone,
+      year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+    const parts = {};
+    for (const part of format.formatToParts(new Date(instant))) parts[part.type] = part.value;
+    return { date: parts.year + '-' + parts.month + '-' + parts.day, minute: Number(parts.hour)*60 + Number(parts.minute) };
+  }
+  function clock(minute) {
+    const hour = Math.floor(minute/60);
+    return (hour % 12 || 12) + ':' + String(minute % 60).padStart(2,'0') + (hour % 24 < 12 ? ' AM' : ' PM');
+  }
+  function minutes(value) { const [h,m] = value.split(':').map(Number); return h*60+m; }
+  function dateLabel(date, options) {
+    return new Intl.DateTimeFormat('en-CA', {timeZone:'UTC', ...options}).format(new Date(date+'T12:00:00Z'));
+  }
+  function say(text, error=false) {
+    const message=find('#calendar-message'); message.textContent=text; message.hidden=!text; message.classList.toggle('error',error);
+  }
+  async function request(path, method='GET') {
+    const response=await fetch(path,{method});
+    const body=await response.json();
+    if (!response.ok) throw new Error(body.error || 'Could not load your schedule.');
+    return body;
+  }
+  function showVisit(visit) {
+    selectedVisit=visit;
+    find('#visit-title').textContent=visit.serviceName;
+    const start=localParts(visit.start), end=localParts(visit.end);
+    const fields=[
+      ['When', dateLabel(start.date,{weekday:'short',month:'short',day:'numeric'})+' · '+clock(start.minute)+'–'+clock(end.minute)],
+      ['Client', visit.guestName], ['Email',visit.guestEmail], ['Phone',visit.guestPhone],
+      ['Price', new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(visit.priceCents/100)+' CAD · Pay in person'],
+      ['Reference',visit.id.toUpperCase()], ['Status',visit.status]
+    ];
+    if (visit.notes) fields.push(['Notes', visit.notes]);
+    const info=find('#visit-info'); info.replaceChildren();
+    for (const [label,value] of fields) {
+      const line=element('p',''); line.append(element('strong','',label+': '),document.createTextNode(value)); info.append(line);
     }
-    function say(text, error = false) {
-        q('#calendar-message').textContent = text;
-        q('#calendar-message').hidden = !text;
-        q('#calendar-message').classList.toggle('error', error);
+    find('#cancel-visit').hidden=visit.status!=='confirmed' || Date.parse(visit.start)<=Date.now(); 
+    find('#visit-dialog').showModal();
+  }
+  find('#cancel-visit').addEventListener('click',async () => {
+    const visit=selectedVisit;
+    if (!visit || !window.confirm('Cancel this appointment and release the slot? You will need to notify the client.')) return;
+    const button=find('#cancel-visit'); button.disabled=true;
+    try {
+      await request('/api/appointments/'+visit.id+'/cancel','POST');
+      find('#visit-dialog').close(); await refresh();
+    } catch (error) { find('#visit-dialog').close(); say(error.message,true); }
+    finally { button.disabled=false; }
+  });
+
+  function render(appointments) {
+    const booked=appointments.filter(visit=>visit.status==='confirmed');
+    const cancelled=appointments.filter(visit=>visit.status==='cancelled');
+    const today=localParts(Date.now()).date;
+    const starts=[], ends=[];
+    for (const day of days) {
+      for (const shift of owner.hours[day.toLowerCase()]) { starts.push(minutes(shift.start)); ends.push(minutes(shift.end)); }
     }
-    async function request(url, method = 'GET') {
-        const res = await fetch(url, { method });
-        const data = await res.json();
-        if (!res.ok)
-            throw new Error(data.error || 'Could not load your schedule.');
-        return data;
+    for (const visit of booked) { starts.push(localParts(visit.start).minute); ends.push(localParts(visit.end).minute); }
+    const first=starts.length ? Math.floor(Math.min(...starts)/60)*60 : 540;
+    const last=ends.length ? Math.ceil(Math.max(...ends)/60)*60 : 1020;
+    const scale=1; // One minute = one pixel; a 45-minute visit is 45 pixels tall.
+    const grid=element('div','week-table');
+    const axis=element('div','time-axis'); axis.append(element('div','day-label','Time'));
+    const labels=element('div','time-labels'); labels.style.height=(last-first)*scale+'px';
+    for (let m=first;m<last;m+=60) { const label=element('span','hour-label',clock(m)); label.style.top=(m-first)*scale+'px';labels.append(label); }
+    axis.append(labels);grid.append(axis);
+    for(let i=0;i<7;i++) {
+      const date=addDays(week,i), column=element('div','day-column');
+      const header=element('div','day-label'+(date===today?' is-today':''),dateLabel(date,{weekday:'short',day:'numeric',month:'short'}));
+      const lane=element('div','day-lane'); lane.style.height=(last-first)*scale+'px';
+      for (const shift of owner.hours[days[i].toLowerCase()]) {
+        const band=element('div','open-shift'); band.style.top=(minutes(shift.start)-first)*scale+'px';
+        band.style.height=(minutes(shift.end)-minutes(shift.start))*scale+'px';lane.append(band);
+      }
+      for (const visit of booked) {
+        const start=localParts(visit.start); if(start.date!==date) continue;
+        const button=element('button','visit-block');button.type='button';
+        button.style.top=(start.minute-first)*scale+'px';button.style.height=visit.duration*scale+'px';
+        const description=clock(start.minute)+' · '+visit.serviceName+' · '+visit.guestName;
+        button.title=description;button.setAttribute('aria-label',days[i]+' '+description);
+        button.append(element('strong','',visit.serviceName),element('span','',clock(start.minute)+' · '+visit.guestName));
+        button.addEventListener('click',()=>showVisit(visit));lane.append(button);
+      }
+      column.append(header,lane);grid.append(column);
     }
-    function render() {
-        const strip = q('#owner-week');
-        strip.replaceChildren();
-        for (let i = 0; i < 7; i++) {
-            const date = add(week, i), count = appointments.filter(a => a.status === 'confirmed' && dateInZone(a.start) === date).length;
-            const button = make('button', date === selected ? 'week-day active' : 'week-day');
-            button.type = 'button';
-            button.setAttribute('aria-pressed', String(date === selected));
-            button.setAttribute('aria-label', `${dayText(date)}, ${count} appointments`);
-            button.append(make('span', '', new Intl.DateTimeFormat('en', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))), make('strong', '', date.slice(-2)), make('small', '', `${count} booked`));
-            button.addEventListener('click', () => {
-                selected = date;
-                q('#calendar-date').value = date;
-                render();
-            });
-            strip.append(button);
-        }
-        const total = appointments.filter(a => a.status === 'confirmed').length;
-        q('#calendar-count').textContent = `${total} appointment${total === 1 ? '' : 's'} this week`;
-        q('#selected-day-title').textContent = dayText(selected);
-        const day = new Intl.DateTimeFormat('en', { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${selected}T12:00:00Z`)).toLowerCase();
-        q('#day-working-hours').textContent = owner.hours[day].length ? `Working hours: ${owner.hours[day].map(p => `${p.start}–${p.end}`).join(' / ')}` : 'Day off · Existing appointments still appear below.';
-        const list = q('#owner-appointments');
-        list.replaceChildren();
-        const daily = appointments.filter(a => dateInZone(a.start) === selected);
-        if (!daily.length) {
-            list.append(make('p', 'empty-state', 'A little breathing room. No appointments booked for this day.'));
-            return;
-        }
-        daily.forEach((a, i) => {
-            const row = make('article', 'owner-appointment-row'), stamp = make('time', 'appointment-clock', time(a.start));
-            stamp.dateTime = a.start;
-            const card = make('div', `owner-appointment-card ${a.status === 'cancelled' ? 'cancelled' : ['sage', 'sand', 'lavender'][i % 3]}`), heading = make('div', 'appointment-card-heading');
-            heading.append(make('h4', '', a.serviceName), make('span', '', a.status === 'cancelled' ? 'Cancelled' : 'Confirmed'));
-            card.append(heading, make('p', 'appointment-person', a.guestName), make('p', 'appointment-meta', `${time(a.start)}–${time(a.end)} · ${a.duration} min · ${money(a.priceCents)} CAD · Pay in person`));
-            const details = make('details', 'client-details');
-            details.append(make('summary', '', 'Client details & booking reference'));
-            for (const [label, value] of [['Email', a.guestEmail], ['Phone', a.guestPhone], ['Notes', a.notes || 'No additional notes'], ['Reference', a.id.toUpperCase()]]) {
-                const p = make('p');
-                p.append(make('strong', '', `${label}: `), document.createTextNode(value));
-                details.append(p);
-            }
-            card.append(details);
-            if (a.status === 'confirmed' && Date.parse(a.start) > Date.now()) {
-                const cancel = make('button', 'cancel-appointment', 'Cancel appointment');
-                cancel.type = 'button';
-                cancel.addEventListener('click', async () => {
-                    if (!window.confirm(`Cancel ${a.guestName}'s ${a.serviceName} appointment? This frees the time slot. You will need to notify the client yourself.`))
-                        return;
-                    cancel.disabled = true;
-                    try {
-                        await request(`/api/appointments/${a.id}/cancel`, 'POST');
-                        await refresh();
-                        say('Appointment cancelled. The time slot is available again. Please contact the client.');
-                    }
-                    catch (error) {
-                        say(error.message, true);
-                        cancel.disabled = false;
-                    }
-                });
-                card.append(cancel);
-            }
-            row.append(stamp, card);
-            list.append(row);
-        });
+    find('#owner-timetable').replaceChildren(grid);
+    find('#calendar-count').textContent=booked.length===0?'No appointments this week':booked.length+' appointment'+(booked.length===1?'':'s');
+    const list=find('#cancelled-list ul');list.replaceChildren();find('#cancelled-list').hidden=!cancelled.length;
+    for(const visit of cancelled) {
+      const item=element('li',''), start=localParts(visit.start);
+      const button=element('button','cancelled-entry',dateLabel(start.date,{weekday:'short'})+' '+clock(start.minute)+' · '+visit.serviceName+' · '+visit.guestName);
+      button.type='button';button.addEventListener('click',()=>showVisit(visit));item.append(button);list.append(item);
     }
-    async function refresh() {
-        if (!owner)
-            return;
-        const mine = ++generation;
-        say('Loading your appointments…');
-        q('#calendar-refresh').disabled = true;
-        try {
-            const data = await request(`/api/appointments?date=${week}`);
-            if (mine !== generation)
-                return;
-            appointments = data.appointments;
-            render();
-            say('');
-        }
-        catch (error) {
-            if (mine === generation) {
-                q('#owner-appointments').replaceChildren();
-                say(error.message, true);
-            }
-        }
-        finally {
-            if (mine === generation)
-                q('#calendar-refresh').disabled = false;
-        }
-    }
-    function choose(date) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date))
-            return;
-        selected = date;
-        week = startOfWeek(date);
-        q('#calendar-date').value = date;
-        refresh();
-    }
-    q('#calendar-date').addEventListener('change', () => choose(q('#calendar-date').value));
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden && owner)
-            refresh();
-    });
-    q('#calendar-prev').addEventListener('click', () => choose(add(selected, -7)));
-    q('#calendar-next').addEventListener('click', () => choose(add(selected, 7)));
-    q('#calendar-today').addEventListener('click', () => choose(dateInZone(Date.now())));
-    q('#calendar-refresh').addEventListener('click', refresh);
-    window.bookboothCalendar = {
-        load(data) {
-            const same = owner?.bookingSlug === data.bookingSlug;
-            owner = data;
-            q('#calendar-zone').textContent = `All times in ${owner.profile.timezone.replaceAll('_', ' ')} · Payments in person`;
-            const url = new URL(`/book?business=${owner.bookingSlug}`, location.origin);
-            q('#public-booking-link').value = url.href;
-            q('#open-booking-page').href = url.href;
-            q('#publishing-status').textContent = owner.bookingEnabled ? 'Guest bookings are enabled. This local link works on this computer; public sharing needs hosting.' : 'Guest bookings are off. Add a service, enable the checkbox above, and save to open your booking page.';
-            choose(same && selected ? selected : dateInZone(Date.now()));
-        }, clear() {
-            generation++;
-            owner = null;
-            appointments = [];
-            selected = '';
-            week = '';
-            q('#owner-appointments').replaceChildren();
-            q('#owner-week').replaceChildren();
-        }
-    };
+  }
+
+  async function refresh() {
+    if(!owner) return;
+    const mine=++generation; find('#calendar-refresh').disabled=true;
+    try { const data=await request('/api/appointments?date='+week); if(mine===generation){render(data.appointments);say('');} }
+    catch(error){if(mine===generation){find('#owner-timetable').replaceChildren();find('#cancelled-list').hidden=true;find('#calendar-count').textContent='';say(error.message,true);}}
+    finally {if(mine===generation)find('#calendar-refresh').disabled=false;}
+  }
+  function choose(date) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+    const day=new Date(date+'T12:00:00Z').getUTCDay(); selectedDate=date;
+    week=addDays(date,-((day+6)%7));find('#calendar-date').value=week;refresh();
+  }
+  find('#calendar-date').addEventListener('change',()=>choose(find('#calendar-date').value));
+  find('#calendar-prev').addEventListener('click',()=>choose(addDays(week,-7)));
+  find('#calendar-next').addEventListener('click',()=>choose(addDays(week,7)));
+  find('#calendar-today').addEventListener('click',()=>choose(localParts(Date.now()).date));
+  find('#calendar-refresh').addEventListener('click',refresh);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden && owner)refresh();});
+  window.bookboothCalendar={
+    load(data){
+      const same=owner && owner.bookingSlug===data.bookingSlug; owner=data;
+      find('#calendar-zone').textContent=owner.profile.timezone.replaceAll('_',' ');
+      const url=new URL('/book?business='+owner.bookingSlug,location.origin);
+      find('#public-booking-link').value=url.href;find('#open-booking-page').href=url.href;
+      find('#publishing-status').textContent=owner.bookingEnabled?'Bookings on · Local link':'Bookings off';
+      choose(same && selectedDate ? selectedDate : localParts(Date.now()).date);
+    },
+    clear(){generation++;owner=null;selectedDate=null;selectedVisit=null;find('#owner-timetable').replaceChildren();find('#cancelled-list ul').replaceChildren();find('#cancelled-list').hidden=true;find('#visit-info').replaceChildren();if(find('#visit-dialog').open)find('#visit-dialog').close();find('.workspace-settings').open=false;}
+  };
 })();
