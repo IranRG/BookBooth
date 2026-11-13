@@ -1,91 +1,55 @@
 # BookBooth
 
-A local web application for independent business owners to create an account and manage their business profile, weekly availability, and services.
+**Solo project by Iran Reyes Gelinas.**
 
-## Start on Windows
+BookBooth helps an independent barber or business owner set working hours and accept appointments. Guests choose an available service and time without creating an account. Payment takes place in person.
 
-Double-click `Start-BookBooth.cmd`, keep its terminal open, and visit **http://localhost:3000**. The launcher uses Node.js from your PATH, or the bundled Codex Node runtime on this computer.
+## Run it
 
-Alternatively, with **Node.js 24 or newer**, open a terminal in this folder and run:
+Install Node.js 24 or newer. In the folder containing `server.mjs`, run:
 
 ```text
 node server.mjs
 ```
 
-No dependency installation is needed. Do not open `account.html` directly: accounts require the server.
+Open http://localhost:3000. On Windows you can also double-click `Start-BookBooth.cmd`. Keep the terminal open while using the site, and press Ctrl+C to stop. No packages, external API keys, or database installation are needed.
 
-To stop, press Ctrl+C in the server terminal. To use another port in PowerShell:
+## Try the main workflow
 
-```powershell
-$env:PORT = '3001'
-node server.mjs
-```
+1. Register an owner account. In the dashboard add a 30-minute service, enter its CAD price, and set the hours for at least one day.
+2. Enable **Accept guest bookings**, save, and open your booking link. Guests can also browse the directory at `/book`.
+3. Choose a service and an available date/time, enter guest contact details, and confirm. Save the booking reference.
+4. Return to **Your appointments**, choose that date and refresh. The card shows the service, guest, time, and in-person price. Cancelling an upcoming appointment releases the slot.
+5. To try service CRUD, add a service, save, edit its duration, save, and then remove it and save again. Keep at least one service if guest bookings are enabled.
 
-Then visit http://localhost:3001. Use the same hostname consistently; localhost and 127.0.0.1 have separate browser cookies.
+## How the parts fit together
 
-## Use
+| Part | Files | Responsibility |
+| --- | --- | --- |
+| Interface | BookBooth.html/.css; account.html/.css; booking.html/.css | Semantic HTML, labelled forms, responsive layout |
+| Browser JavaScript | account.js; booking.js; owner-calendar.js | Edit hours and services, request slots, show totals and appointments using DOM elements |
+| Node.js server | server.mjs | HTTP routes, input validation, cookie sessions and owner authorization |
+| Scheduling | scheduling.mjs | Convert business-local times into real instants; check working periods and overlaps |
+| File persistence | store.mjs | Read and save three arrays in a private JSON file |
 
-1. Click **Get started** and register your name, business name/type, email, and a password of at least 12 characters.
-2. Add your contact details, website, description, and time zone.
-3. Review the initial Monday–Friday 9 AM–5 PM availability. Set days off or add up to four non-overlapping periods per day. Split periods leave room for breaks. Split overnight shifts across two days.
-4. Add services with a duration of 5–480 minutes and a CAD price.
-5. Click **Save changes**. Your details remain available after logout and server restarts.
+The server creates `.data/bookbooth.json` on first launch. **users** stores the profile, weekly hours, service list, salt and password hash. **sessions** links a hashed random token to a user ID and expiry. **bookings** links an owner ID to a service snapshot, start/end timestamps, guest details and status. Prices are integer cents. The server exposes only allowlisted public files. Back up the private data folder while the server is stopped; never commit it.
 
-The account email is the login identifier and cannot be edited in this version. Each account represents one owner and one business. Default hours are initial values, not an indication that any appointments exist. The homepage calendar is illustrative; the owner workspace calendar shows real saved appointments.
+## Why a slot can only be booked once
 
-## Files and data
+The browser shows suggested start times every 15 minutes. On confirmation the server finds the current service and checks the full duration against the saved working hours and confirmed bookings. Two appointments overlap when the existing start is before the proposed end **and** the existing end is after the proposed start. Adjacent appointments are allowed. A cancelled appointment no longer blocks the time.
 
-- `BookBooth.html`, `BookBooth.css`: homepage.
-- `account.html`, `account.css`, `account.js`: registration, login, and dashboard.
-- `server.mjs`: HTTP server, authentication, validation, and SQLite storage.
-- `.data/bookbooth.sqlite`: private local database, created on first launch and excluded from Git.
-- `tests/account.test.mjs`: integration checks with an isolated temporary database.
+This local MVP runs **one server process per data folder**. There is no asynchronous pause between the last slot check and the synchronous JSON save, so competing requests in that process cannot both reserve the slot. A temporary file is written first and then renamed to replace the previous complete file. Do not share this data folder between multiple servers.
 
-Keep the `.data` folder when updating the app. Stop the server before copying that folder for a backup. The database contains business details and password hashes; it is not encrypted at rest. Development tests never use this live database. `BOOKBOOTH_DATA_DIR` can select a separate database folder for development.
-
-## Authentication and scope
-
-Passwords are salted and hashed using scrypt. Opaque sessions are stored as hashes server-side and use HttpOnly, SameSite=Strict cookies with a seven-day expiry. Logging out revokes the current session. Server-side validation, parameterized queries, request size limits, login throttling, host and origin checks, and a content security policy are included. API responses never expose password hashes or session tokens.
-
-This is a local development application: the server listens only on 127.0.0.1 and permits localhost hosts. It is not deployed for public access. Public deployment would need HTTPS, production host/origin configuration, Secure cookies, durable backed-up storage, and deployment-appropriate rate limiting. Email verification and password recovery are not implemented.
-
-Guest appointment booking and the owner calendar are included. Online payments, notifications, staff accounts, and date-specific time-off exceptions are not included. All payments are made in person.
-
-## Test
+## Test it
 
 ```text
-node --test tests/account.test.mjs
+npm test
 ```
 
-Tests cover registration, duplicate emails, rejected passwords, login failure, authenticated updates, account isolation, split shifts, invalid availability/prices/time zones, database persistence, logout, session rotation, rate limiting, and blocked access to private files. Browser checks also cover registration, saving business settings, reloading, logout, and login.
+The tests start local servers with disposable data folders. They check account isolation, saved data after restart, logout, invalid inputs, two requests for the same slot, cancellations, service price changes, and time-zone transitions. No real customer or account information is needed.
 
-## Guest bookings and the live calendar
+## Scope
 
-Owners: sign in, add your services and weekly hours, then turn on **Accept guest bookings** and click **Save changes**. The workspace shows your booking link. Turning bookings off hides your listing and stops new bookings without removing existing appointments.
+Bookings are offered up to 90 days ahead in the business time zone. Split shifts and days off are supported. Ambiguous or missing local times during daylight-saving changes are not offered. A business has one appointment at a time. Existing bookings keep their original service name, duration and price.
 
-Clients: choose **Book an appointment** on the homepage (or use the business booking link), pick a service and date, select an available time, and enter a name, email, phone number, and optional note. No account or payment information is required. The confirmation shows the amount due **in person** and a booking reference. Email/SMS confirmations are not sent; clients should save the reference and contact the business for changes.
-
-The owner workspace includes **Your appointments**, with week navigation, day selection, client details, and cancellation. Refresh the calendar to pick up new bookings; it also refreshes when you return to its browser tab. Cancelling an upcoming appointment releases its slot. Owners must notify clients themselves.
-
-Scheduling rules:
-
-- New bookings can be made for the next 90 days, with start times spaced 15 minutes apart from the start of each work period.
-- The entire service must fit within a single work period. Breaks, days off, past times, and existing confirmed appointments are excluded.
-- Appointments share one capacity per business: two different services cannot overlap.
-- Dates and times use the business time zone. Ambiguous/nonexistent daylight-saving times and appointments crossing a clock change are not offered.
-- Price, duration, service name, and time zone are copied into each booking. Later service edits do not rewrite existing appointments.
-- Changing availability does not move or cancel existing bookings. Changing the business time zone is blocked while upcoming confirmed appointments exist.
-- The booking is checked and inserted inside one SQLite transaction, so a stale slot cannot be double-booked. Retrying an unchanged submission uses the same request key to avoid duplicate bookings.
-
-Enabling bookings publishes the business name, category, description, phone, address, website, and service menu. Login emails, owner names, and guest details are not returned by public business/slot APIs. Owner appointment APIs require a session and only return that owner's bookings.
-
-New files: `booking.html`, `booking.css`, `booking.js` (guest booking); `owner-calendar.js` (owner calendar); `scheduling.mjs` (time-zone-aware slots); `tests/booking.test.mjs` (booking/migration tests). Existing databases upgrade automatically, retaining accounts, services, availability, and sessions. Bookings start disabled for existing businesses.
-
-The server still runs locally. Booking links on localhost only work on this computer until the app is deployed with public hosting.
-
-Run all tests:
-
-```text
-node --test tests/account.test.mjs tests/booking.test.mjs
-```
-
+This version runs on localhost, so links work on this computer. There is no online payment, notification delivery, password recovery, or multi-server hosting. Guest contact data is private to the relevant owner in the app, but the local data file is not encrypted at rest.

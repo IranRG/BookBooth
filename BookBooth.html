@@ -1,57 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BookBooth helps barbers and independent business owners organize appointments, set working hours, and make time for their craft.">
-  <title>BookBooth — Your business. Your schedule.</title>
-  <link rel="stylesheet" href="BookBooth.css">
-</head>
-<body>
-  <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header container">
-    <a class="brand" href="BookBooth.html" aria-label="BookBooth home"><span class="brand-icon" aria-hidden="true">b.</span>BookBooth<span class="brand-dot">●</span></a>
-    <nav aria-label="Main navigation"><a href="/book">Book an appointment</a><a href="#how-it-works">How it works</a><a href="account.html?mode=login">Log in</a><a class="nav-button" href="account.html">Get started <span aria-hidden="true">↗</span></a></nav>
-  </header>
-  <main id="main">
-    <section class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> BUILT FOR THE WAY YOU WORK</p>
-        <h1 id="hero-title">Your business.<br>Your time.<br><em>Your rules.</em></h1>
-        <p class="intro">Behind every great cut is a well-run day. Give your appointments a home, set your own hours, and spend more time doing what you do best.</p>
-        <div class="hero-actions"><a class="button" href="account.html">Create your workspace <span aria-hidden="true">↗</span></a><a class="text-link" href="#how-it-works">How it works</a></div>
-        <div class="hero-footnote"><span class="small-mark" aria-hidden="true">✂</span> For barbers, stylists, and independent business owners.<br>You bring the craft. Make room for the rest.</div>
-      </div>
-      <section class="schedule-preview" id="schedule" aria-labelledby="schedule-title">
-        <div class="dashboard-top"><span class="shop-avatar" aria-hidden="true">NC</span><div><strong>Northside Cuts</strong><span>Your workspace</span></div><span class="demo-tag">DEMO</span></div>
-        <div class="calendar-heading"><div><p class="eyebrow">LET’S MAKE IT A GOOD DAY</p><h2 id="schedule-title">Your schedule</h2></div><span class="calendar-mark" aria-hidden="true">▦</span></div>
-        <div class="calendar-date"><strong>Monday, October 12</strong><span>2026</span></div>
-        <div class="week-strip" aria-label="Sample week of October 12, 2026"><div class="selected" aria-label="Selected: Monday October 12"><span>MON</span><strong>12</strong><i></i></div><div><span>TUE</span><strong>13</strong></div><div><span>WED</span><strong>14</strong></div><div><span>THU</span><strong>15</strong></div><div><span>FRI</span><strong>16</strong></div><div><span>SAT</span><strong>17</strong></div><div class="day-off"><span>SUN</span><strong>18</strong></div></div>
-        <ol class="appointments" aria-label="Sample appointments">
-          <li><time datetime="2026-10-12T09:00">9:00</time><div class="appointment sage"><span class="appointment-line"><strong>Haircut &amp; beard</strong><span>45 min</span></span><span>Alex M. · 9:00–9:45 AM</span><span class="appointment-status">Confirmed</span></div></li>
-          <li><time datetime="2026-10-12T10:00">10:00</time><div class="appointment sand"><span class="appointment-line"><strong>Skin fade</strong><span>30 min</span></span><span>Jordan R. · 10:00–10:30 AM</span></div></li>
-          <li><time datetime="2026-10-12T10:30">10:30</time><div class="appointment break"><span aria-hidden="true">☕</span><div><strong>A little breathing room</strong><span>Personal break · 30 min</span></div></div></li>
-          <li><time datetime="2026-10-12T11:00">11:00</time><div class="appointment lavender"><span class="appointment-line"><strong>Classic haircut</strong><span>30 min</span></span><span>Sam T. · 11:00–11:30 AM</span></div></li>
-        </ol>
-        <div class="calendar-footer"><span class="status-dot"></span> Your hours. Your pace.<span>Sample calendar</span></div>
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="BookBooth helps barbers and independent business owners organize appointments, set working hours, and make time for their craft.">
+    <title>BookBooth — Your business. Your schedule.</title>
+    <link rel="stylesheet" href="BookBooth.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header container">
+      <a class="brand" href="BookBooth.html" aria-label="BookBooth home"><span class="brand-icon" aria-hidden="true">b.</span>BookBooth<span class="brand-dot">●</span></a>
+      <nav aria-label="Main navigation"><a href="/book">Book an appointment</a><a href="#how-it-works">How it works</a><a href="account.html?mode=login">Log in</a><a class="nav-button" href="account.html">Get started <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero container" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> BUILT FOR THE WAY YOU WORK</p>
+          <h1 id="hero-title">Your business.<br>Your time.<br><em>Your rules.</em>
+          </h1>
+          <p class="intro">Behind every great cut is a well-run day. Give your appointments a home, set your own hours, and spend more time doing what you do best.</p>
+          <div class="hero-actions"><a class="button" href="account.html">Create your workspace <span aria-hidden="true">↗</span></a><a class="text-link" href="#how-it-works">How it works</a>
+          </div>
+          <div class="hero-footnote"><span class="small-mark" aria-hidden="true">✂</span> For barbers, stylists, and independent business owners.<br>You bring the craft. Make room for the rest.</div>
+        </div>
+        <section class="schedule-preview" id="schedule" aria-labelledby="schedule-title">
+          <div class="dashboard-top"><span class="shop-avatar" aria-hidden="true">NC</span>
+            <div><strong>Northside Cuts</strong><span>Your workspace</span>
+            </div><span class="demo-tag">DEMO</span>
+          </div>
+          <div class="calendar-heading">
+            <div>
+              <p class="eyebrow">LET’S MAKE IT A GOOD DAY</p>
+              <h2 id="schedule-title">Your schedule</h2>
+            </div><span class="calendar-mark" aria-hidden="true">▦</span>
+          </div>
+          <div class="calendar-date"><strong>Monday, October 12</strong><span>2026</span>
+          </div>
+          <div class="week-strip" aria-label="Sample week of October 12, 2026">
+            <div class="selected" aria-label="Selected: Monday October 12"><span>MON</span><strong>12</strong><i></i>
+            </div>
+            <div><span>TUE</span><strong>13</strong>
+            </div>
+            <div><span>WED</span><strong>14</strong>
+            </div>
+            <div><span>THU</span><strong>15</strong>
+            </div>
+            <div><span>FRI</span><strong>16</strong>
+            </div>
+            <div><span>SAT</span><strong>17</strong>
+            </div>
+            <div class="day-off"><span>SUN</span><strong>18</strong>
+            </div>
+          </div>
+          <ol class="appointments" aria-label="Sample appointments">
+            <li><time datetime="2026-10-12T09:00">9:00</time>
+              <div class="appointment sage"><span class="appointment-line"><strong>Haircut &amp; beard</strong><span>45 min</span></span><span>Alex M. · 9:00–9:45 AM</span><span class="appointment-status">Confirmed</span>
+              </div>
+            </li>
+            <li><time datetime="2026-10-12T10:00">10:00</time>
+              <div class="appointment sand"><span class="appointment-line"><strong>Skin fade</strong><span>30 min</span></span><span>Jordan R. · 10:00–10:30 AM</span>
+              </div>
+            </li>
+            <li><time datetime="2026-10-12T10:30">10:30</time>
+              <div class="appointment break"><span aria-hidden="true">☕</span>
+                <div><strong>A little breathing room</strong><span>Personal break · 30 min</span>
+                </div>
+              </div>
+            </li>
+            <li><time datetime="2026-10-12T11:00">11:00</time>
+              <div class="appointment lavender"><span class="appointment-line"><strong>Classic haircut</strong><span>30 min</span></span><span>Sam T. · 11:00–11:30 AM</span>
+              </div>
+            </li>
+          </ol>
+          <div class="calendar-footer"><span class="status-dot"></span> Your hours. Your pace.<span>Sample calendar</span>
+          </div>
+        </section>
       </section>
-    </section>
-    <div class="audience-strip container"><span>INDEPENDENT BY DESIGN.</span><p>Barbers <b>✳</b> Hair stylists <b>✳</b> Beauty professionals <b>✳</b> Small business owners</p></div>
-    <section class="features-section container" id="features" aria-labelledby="features-title">
-      <div class="section-heading"><div><p class="eyebrow">LESS ADMIN. MORE OF YOUR CRAFT.</p><h2 id="features-title">Run your day, your way.</h2></div><p class="section-description">A place for your appointments.<br>A little more space in your day.</p></div>
-      <div class="feature-grid">
-        <article class="feature-card"><div class="feature-visual hours-visual"><div class="visual-title">YOUR WORKING HOURS <span aria-hidden="true">◷</span></div><div class="hours-row"><strong>Mon – Fri</strong><span>9:00 AM — 6:00 PM</span></div><div class="hours-row"><strong>Saturday</strong><span>10:00 AM — 4:00 PM</span></div><div class="hours-row"><strong>Sunday</strong><span class="closed">Day off</span></div></div><span class="feature-number">01 / YOUR AVAILABILITY</span><h3>You set the hours.</h3><p>Build a schedule around your life. Choose your working days, leave room for breaks, and protect your time off.</p></article>
-        <article class="feature-card"><div class="feature-visual services-visual"><div class="visual-title">YOUR SERVICE MENU <span aria-hidden="true">✂</span></div><div class="service-row"><span class="service-symbol" aria-hidden="true">✂</span><div><strong>Classic haircut</strong><span>30 minutes</span></div><b>$30</b></div><div class="service-row"><span class="service-symbol" aria-hidden="true">✧</span><div><strong>Haircut &amp; beard</strong><span>45 minutes</span></div><b>$45</b></div></div><span class="feature-number">02 / YOUR SERVICES</span><h3>Your craft. Your menu.</h3><p>Show what you do best. Give each service its own price and duration so every appointment has the time it needs.</p></article>
-        <article class="feature-card"><div class="feature-visual booking-visual"><div class="visual-title">YOUR BOOKING PAGE <span aria-hidden="true">↗</span></div><div class="booking-identity"><span class="shop-avatar">NC</span><div><strong>Northside Cuts</strong><span>Choose a time that works for you</span></div></div><div class="sample-slots" aria-label="Illustrative available time slots"><span>9:00 AM</span><span>11:30 AM</span><span>2:00 PM</span></div></div><span class="feature-number">03 / YOUR APPOINTMENTS</span><h3>Make booking simple.</h3><p>Give clients one place to find your services and choose an available time. Keep your bookings together in one clear calendar.</p></article>
+      <div class="audience-strip container"><span>INDEPENDENT BY DESIGN.</span>
+        <p>Barbers <b>✳</b> Hair stylists <b>✳</b> Beauty professionals <b>✳</b> Small business owners</p>
       </div>
-      <p class="template-note">Illustrative preview · Names, appointments, prices, and time slots on this homepage are sample data.</p>
-    </section>
-    <section class="how-section container" id="how-it-works" aria-labelledby="how-title"><div class="how-intro"><p class="eyebrow">MADE FOR YOUR NEXT CHAPTER</p><h2 id="how-title">Your business.<br>A better daily rhythm.</h2></div><ol class="steps"><li><span>01</span><h3>Make it yours</h3><p>Add your business name, services, prices, and appointment lengths.</p></li><li><span>02</span><h3>Set your schedule</h3><p>Choose when you work, when you take a break, and when you’re off.</p></li><li><span>03</span><h3>Welcome your clients</h3><p>Share your booking page and organize your appointments in one place.</p></li></ol></section>
-    <section class="booking-banner container" id="booking-info"><div><p class="eyebrow">MORE TIME BEHIND THE CHAIR</p><h2>Build your business.<br>Own your day.</h2><p>A scheduling home for people who work for themselves. Create your account, set your hours, and build your own service menu.</p></div><a class="button" href="account.html">Register your business <span aria-hidden="true">↗</span></a></section>
-    <p class="container preview-disclaimer">Clients can book without an account and pay in person. Business owners can manage availability, services, and appointments from their workspace. The calendar above is a sample.</p>
-  </main>
-  <footer class="site-footer container"><a class="brand" href="BookBooth.html">BookBooth<span class="brand-dot">●</span></a><p>Your business. Your schedule.</p><span>© 2026 BookBooth</span></footer>
-</body>
+      <section class="features-section container" id="features" aria-labelledby="features-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">LESS ADMIN. MORE OF YOUR CRAFT.</p>
+            <h2 id="features-title">Run your day, your way.</h2>
+          </div>
+          <p class="section-description">A place for your appointments.<br>A little more space in your day.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-visual hours-visual">
+              <div class="visual-title">YOUR WORKING HOURS <span aria-hidden="true">◷</span>
+              </div>
+              <div class="hours-row"><strong>Mon – Fri</strong><span>9:00 AM — 6:00 PM</span>
+              </div>
+              <div class="hours-row"><strong>Saturday</strong><span>10:00 AM — 4:00 PM</span>
+              </div>
+              <div class="hours-row"><strong>Sunday</strong><span class="closed">Day off</span>
+              </div>
+            </div><span class="feature-number">01 / YOUR AVAILABILITY</span>
+            <h3>You set the hours.</h3>
+            <p>Build a schedule around your life. Choose your working days, leave room for breaks, and protect your time off.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-visual services-visual">
+              <div class="visual-title">YOUR SERVICE MENU <span aria-hidden="true">✂</span>
+              </div>
+              <div class="service-row"><span class="service-symbol" aria-hidden="true">✂</span>
+                <div><strong>Classic haircut</strong><span>30 minutes</span>
+                </div><b>$30</b>
+              </div>
+              <div class="service-row"><span class="service-symbol" aria-hidden="true">✧</span>
+                <div><strong>Haircut &amp; beard</strong><span>45 minutes</span>
+                </div><b>$45</b>
+              </div>
+            </div><span class="feature-number">02 / YOUR SERVICES</span>
+            <h3>Your craft. Your menu.</h3>
+            <p>Show what you do best. Give each service its own price and duration so every appointment has the time it needs.</p>
+          </article>
+          <article class="feature-card">
+            <div class="feature-visual booking-visual">
+              <div class="visual-title">YOUR BOOKING PAGE <span aria-hidden="true">↗</span>
+              </div>
+              <div class="booking-identity"><span class="shop-avatar">NC</span>
+                <div><strong>Northside Cuts</strong><span>Choose a time that works for you</span>
+                </div>
+              </div>
+              <div class="sample-slots" aria-label="Illustrative available time slots"><span>9:00 AM</span><span>11:30 AM</span><span>2:00 PM</span>
+              </div>
+            </div><span class="feature-number">03 / YOUR APPOINTMENTS</span>
+            <h3>Make booking simple.</h3>
+            <p>Give clients one place to find your services and choose an available time. Keep your bookings together in one clear calendar.</p>
+          </article>
+        </div>
+        <p class="template-note">Illustrative preview · Names, appointments, prices, and time slots on this homepage are sample data.</p>
+      </section>
+      <section class="how-section container" id="how-it-works" aria-labelledby="how-title">
+        <div class="how-intro">
+          <p class="eyebrow">MADE FOR YOUR NEXT CHAPTER</p>
+          <h2 id="how-title">Your business.<br>A better daily rhythm.</h2>
+        </div>
+        <ol class="steps">
+          <li><span>01</span>
+            <h3>Make it yours</h3>
+            <p>Add your business name, services, prices, and appointment lengths.</p>
+          </li>
+          <li><span>02</span>
+            <h3>Set your schedule</h3>
+            <p>Choose when you work, when you take a break, and when you’re off.</p>
+          </li>
+          <li><span>03</span>
+            <h3>Welcome your clients</h3>
+            <p>Share your booking page and organize your appointments in one place.</p>
+          </li>
+        </ol>
+      </section>
+      <section class="booking-banner container" id="booking-info">
+        <div>
+          <p class="eyebrow">MORE TIME BEHIND THE CHAIR</p>
+          <h2>Build your business.<br>Own your day.</h2>
+          <p>A scheduling home for people who work for themselves. Create your account, set your hours, and build your own service menu.</p>
+        </div><a class="button" href="account.html">Register your business <span aria-hidden="true">↗</span></a>
+      </section>
+      <p class="container preview-disclaimer">Clients can book without an account and pay in person. Business owners can manage availability, services, and appointments from their workspace. The calendar above is a sample.</p>
+    </main>
+    <footer class="site-footer container"><a class="brand" href="BookBooth.html">BookBooth<span class="brand-dot">●</span></a>
+      <p>Your business. Your schedule.</p><span>© 2026 BookBooth</span>
+    </footer>
+  </body>
 </html>
-
-
