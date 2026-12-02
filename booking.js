@@ -2,6 +2,43 @@
 const getElement = s => document.querySelector(s), money = n => new Intl.NumberFormat('en-CA', { style: 'currency', currency: 'CAD' }).format(n / 100);
 let business = null, selectedSlot = null, slotsGeneration = 0, requestKey = crypto.randomUUID(), submitting = false, lastAttempt = '';
 const businessSlug = new URLSearchParams(location.search).get('business');
+let reviewRequestKey = crypto.randomUUID(), lastReviewAttempt = '';
+function ratingLabel(data) {
+    return data.reviewCount ? `★ ${data.averageRating.toFixed(1)} / 5 · ${data.reviewCount} ${data.reviewCount === 1 ? 'review' : 'reviews'}` : 'No reviews yet';
+}
+function displayReviews(data) {
+    getElement('#business-rating').textContent = ratingLabel(data);
+    const list = getElement('#business-review-list');
+    list.replaceChildren();
+    for (const item of data.reviews) {
+        const entry = makeElement('article', 'guest-review');
+        entry.append(makeElement('strong', '', `${'★'.repeat(item.rating)}${'☆'.repeat(5 - item.rating)} · ${item.rating} / 5`));
+        if (item.comment) entry.append(makeElement('p', '', item.comment));
+        list.append(entry);
+    }
+}
+getElement('#business-review-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const form = event.currentTarget, button = form.querySelector('button');
+    if (button.disabled) return;
+    const values = new FormData(form);
+    const payload = { rating: Number(values.get('rating')), comment: values.get('comment') };
+    const attempt = JSON.stringify(payload);
+    if (lastReviewAttempt && lastReviewAttempt !== attempt) reviewRequestKey = crypto.randomUUID();
+    lastReviewAttempt = attempt;
+    button.disabled = true;
+    getElement('#review-message').textContent = 'Saving review…';
+    try {
+        const result = await bookingApi(`/api/public/businesses/${business.slug}/reviews`, 'POST', { ...payload, requestKey: reviewRequestKey });
+        displayReviews(result);
+        form.hidden = true;
+        getElement('#review-message').textContent = 'Thank you for your review!';
+    } catch (error) {
+        getElement('#review-message').textContent = error.status ? error.message : 'Connection lost. Retry your review to check whether it was saved.';
+    } finally {
+        button.disabled = false;
+    }
+});
 function makeElement(tag, className, text) {
     const n = document.createElement(tag);
     if (className)
@@ -104,6 +141,13 @@ async function loadSlots() {
 }
 function displayBusiness(data) {
     business = data;
+    getElement('#business-rating').textContent = ratingLabel(data);
+    bookingApi(`/api/public/businesses/${data.slug}/reviews`).then(result => {
+        // A slow initial reply must not overwrite a review just submitted.
+        if (!getElement('#business-review-form').hidden) displayReviews(result);
+    }).catch(() => {
+        getElement('#review-message').textContent = 'Reviews could not be loaded. Refresh to try again.';
+    });
     getElement('#booking-loading').hidden = true;
     getElement('#booking-workspace').hidden = false;
     getElement('#page-title').textContent = data.businessName;
@@ -214,6 +258,7 @@ getElement('#book-another').addEventListener('click', () => {
             const card = makeElement('article', 'panel directory-card');
             card.append(makeElement('p', 'eyebrow', item.category), makeElement('h2', '', item.businessName), makeElement('p', 'muted', item.address || item.timezone.replaceAll('_', ' ')));
             const link = makeElement('a', 'button', 'View times');
+            card.append(makeElement('p', 'business-rating', ratingLabel(item)));
             link.href = `/book?business=${encodeURIComponent(item.slug)}`;
             card.append(link);
             directory.append(card);

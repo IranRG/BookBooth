@@ -23,6 +23,12 @@ Open http://localhost:3000. After installing dependencies, on Windows you can al
 4. Return to **Your appointments**, choose that date and refresh. The card shows the service, guest, time, and in-person price. Cancelling an upcoming appointment releases the slot.
 5. To try service CRUD, add a service, save, edit its duration, save, and then remove it and save again. Keep at least one service if guest bookings are enabled.
 
+## Business reviews
+
+Guests can open **Reviews · Leave a review** on a business booking page, choose 1–5 stars, and optionally add a comment (up to 1,000 characters). The directory and business page show the average and review count. The business page shows the latest 20 reviews; the average includes all reviews.
+
+Reviews are stored in the JSON file's `reviews` array. Older data files are supported automatically. Comments are displayed as text, not HTML. Repeated requests with the same submission key do not add duplicate reviews. The server accepts at most 10 new reviews per hour per IP address. These are unverified guest reviews: they do not require an account or proof of a completed appointment, and the limit is not a guarantee against repeat reviewers.
+
 ## Booking confirmation emails
 
 By default, new bookings save an email preview in `.data/emails/<booking-id>.txt`. No email is sent in preview mode. These files contain guest details and remain private and ignored by Git.
@@ -46,7 +52,7 @@ The server reserves the appointment before contacting the email service. It reco
 | Browser JavaScript | account.js; booking.js; owner-calendar.js | Edit hours and services, request slots, show totals and appointments using DOM elements |
 | Node.js server | server.mjs | HTTP routes, input validation, cookie sessions and owner authorization |
 | Scheduling | scheduling.mjs | Convert business-local times into real instants; check working periods and overlaps |
-| File persistence | store.mjs | Read and save three arrays in a private JSON file |
+| File persistence | store.mjs | Read and save users, sessions, bookings and reviews in a private JSON file |
 
 The server creates `.data/bookbooth.json` on first launch. **users** stores the profile, weekly hours, service list, salt and password hash. **sessions** links a hashed random token to a user ID and expiry. **bookings** links an owner ID to a service snapshot, start/end timestamps, guest details and status. Prices are integer cents. The server exposes only allowlisted public files. Back up the private data folder while the server is stopped; never commit it.
 

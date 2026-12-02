@@ -205,6 +205,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
         const { businessName, category, phone, address, website, bio, timezone } = owner.profile;
         const today = localParts(Date.now(), timezone).date;
         return {
+            ...reviewSummary(owner.id),
             slug: owner.booking_slug,
             businessName,
             category,
@@ -217,6 +218,16 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
             lastDate: addDays(today, 90),
             services: owner.services.map(s => ({ ...s, version: serviceVersion(s) }))
         };
+    }
+    function reviewSummary(ownerId) {
+        const reviews = store.read().reviews.filter(item => item.user_id === ownerId);
+        const total = reviews.reduce((sum, item) => sum + item.rating, 0);
+        return { reviewCount: reviews.length, averageRating: reviews.length ? total / reviews.length : null };
+    }
+    function publicReviews(ownerId) {
+        return { ...reviewSummary(ownerId), reviews: store.read().reviews
+            .filter(item => item.user_id === ownerId).slice(-20).reverse()
+            .map(item => ({ rating: item.rating, comment: item.comment, createdAt: item.created_at })) };
     }
     function publishedOwner(slug) {
         const owner = store.read().users.find(user => user.booking_slug === slug && user.booking_enabled);
@@ -286,9 +297,38 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                 if (pathname === '/api/public/businesses' && req.method === 'GET') {
                     return json(res, 200, store.read().users.filter(user => user.booking_enabled).reverse().map(guestBusiness));
                 }
-                const publicMatch = pathname.match(/^\/api\/public\/businesses\/([a-f0-9]{24})(?:\/(slots|bookings))?$/);
+                const publicMatch = pathname.match(/^\/api\/public\/businesses\/([a-f0-9]{24})(?:\/(slots|bookings|reviews))?$/);
                 if (publicMatch) {
                     const [, slug, action] = publicMatch;
+                    if (action === 'reviews' && req.method === 'GET') {
+                        return json(res, 200, publicReviews(publishedOwner(slug).id));
+                    }
+                    if (action === 'reviews' && req.method === 'POST') {
+                        const input = await readJson(req);
+                        check(input && typeof input === 'object', 'Enter your review.');
+                        check(Number.isInteger(input.rating) && input.rating >= 1 && input.rating <= 5, 'Choose 1 to 5 stars.');
+                        const comment = clean(input.comment ?? '', 'Comment', 1000);
+                        const key = clean(input.requestKey, 'Review request', 80, true);
+                        check(/^[a-zA-Z0-9-]{20,80}$/.test(key), 'Invalid review request.');
+                        const owner = publishedOwner(slug), data = store.read();
+                        // A network retry of the same submission must not count twice.
+                        const prior = data.reviews.find(item => item.user_id === owner.id && item.request_key === hash(key));
+                        if (prior) {
+                            check(prior.rating === input.rating && prior.comment === comment, 'This review request has already been used.', 409);
+                            return json(res, 200, publicReviews(owner.id));
+                        }
+                        const rateKey = `review:${req.socket.remoteAddress}`, now = Date.now();
+                        let rate = limits.get(rateKey);
+                        if (!rate || rate.until <= now) {
+                            rate = { count: 0, until: now + 3600000 };
+                            limits.set(rateKey, rate);
+                        }
+                        check(++rate.count <= 10, 'Too many reviews. Please try again later.', 429);
+                        data.reviews.push({ user_id: owner.id, rating: input.rating, comment,
+                            request_key: hash(key), created_at: now });
+                        store.save(data);
+                        return json(res, 201, publicReviews(owner.id));
+                    }
                     if (req.method === 'GET' && !action)
                         return json(res, 200, guestBusiness(publishedOwner(slug)));
                     if (req.method === 'GET' && action === 'slots') {

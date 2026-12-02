@@ -24,6 +24,26 @@
       </section>
       <section id="booking-workspace" class="guest-booking-layout" hidden>
         <div class="guest-flow">
+          <p id="business-rating" class="business-rating"></p>
+          <details class="business-reviews">
+            <summary>Reviews · Leave a review</summary>
+            <form id="business-review-form">
+              <fieldset class="review-stars">
+                <legend>Your rating</legend>
+                <label><input type="radio" name="rating" value="1" required>1 ★</label>
+                <label><input type="radio" name="rating" value="2">2 ★</label>
+                <label><input type="radio" name="rating" value="3">3 ★</label>
+                <label><input type="radio" name="rating" value="4">4 ★</label>
+                <label><input type="radio" name="rating" value="5">5 ★</label>
+              </fieldset>
+              <label for="review-comment">Comment (optional)</label>
+              <textarea id="review-comment" name="comment" rows="2" maxlength="1000"></textarea>
+              <p class="field-help">Reviews are public. Please leave out personal information.</p>
+              <button class="secondary-button" type="submit">Post review</button>
+            </form>
+            <p id="review-message" role="status"></p>
+            <div id="business-review-list"></div>
+          </details>
           <details id="business-details-disclosure">
             <summary>Business details</summary>
             <p id="business-category"></p>

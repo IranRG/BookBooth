@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { once } from 'node:events';
@@ -18,6 +18,50 @@ const profile = {
     bio: 'Our shop',
     timezone: 'America/Toronto'
 };
+test('guest reviews validate stars, persist, stay business-specific and avoid retry duplicates', async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'bookbooth-reviews-'));
+    // Start with the old file format to verify reviews do not require deleting data.
+    writeFileSync(path.join(dir, 'bookbooth.json'), JSON.stringify({ users: [], sessions: [], bookings: [] }));
+    let app = await start(dir), request = client(app);
+    try {
+        const owner = await request('/api/register', 'POST', { email: 'reviews@example.test', password: 'a long review passphrase', profile });
+        const other = await request('/api/register', 'POST', { email: 'other-review@example.test', password: 'a long review passphrase', profile });
+        const settings = { profile, hours, services: [{ name: 'Haircut', duration: 30, priceCents: 3500 }], bookingEnabled: true };
+        await request('/api/business', 'PUT', settings, owner.cookie);
+        await request('/api/business', 'PUT', settings, other.cookie);
+        const base = `/api/public/businesses/${owner.data.bookingSlug}`;
+        assert.equal((await request(base)).data.averageRating, null);
+        const review = { rating: 5, comment: '<script>test</script>', requestKey: 'review-request-aaaaaaaaaaaa' };
+        for (const rating of [0, 6, 2.5, '5', null]) {
+            assert.equal((await request(`${base}/reviews`, 'POST', { ...review, rating })).status, 400);
+        }
+        assert.equal((await request(`${base}/reviews`, 'POST', { ...review, comment: 'x'.repeat(1001) })).status, 400);
+        const saved = await request(`${base}/reviews`, 'POST', review);
+        assert.equal(saved.status, 201);
+        assert.equal(saved.data.averageRating, 5);
+        assert.equal(saved.data.reviews[0].comment, review.comment);
+        assert.deepEqual(Object.keys(saved.data.reviews[0]).sort(), ['comment', 'createdAt', 'rating']);
+        assert.equal((await request(`${base}/reviews`, 'POST', review)).data.reviewCount, 1);
+        assert.equal((await request(`${base}/reviews`, 'POST', { ...review, rating: 1 })).status, 409);
+        assert.equal((await request(`${base}/reviews`, 'POST', { rating: 3, requestKey: 'review-request-bbbbbbbbbbbb' })).status, 201);
+        const directory = (await request('/api/public/businesses')).data;
+        assert.equal(directory.find(item => item.slug === owner.data.bookingSlug).averageRating, 4);
+        assert.equal(directory.find(item => item.slug === other.data.bookingSlug).reviewCount, 0);
+        await stop(app);
+        app = await start(dir);
+        request = client(app);
+        assert.equal((await request(`${base}/reviews`)).data.reviewCount, 2);
+        for (let i = 0; i < 10; i++) {
+            assert.equal((await request(`${base}/reviews`, 'POST', { rating: 4, requestKey: `review-rate-key-aaaaaaaa${i}` })).status, 201);
+        }
+        assert.equal((await request(`${base}/reviews`, 'POST', { rating: 4, requestKey: 'review-rate-key-over-limit' })).status, 429);
+        await request('/api/business', 'PUT', { ...settings, bookingEnabled: false }, owner.cookie);
+        assert.equal((await request(`${base}/reviews`)).status, 404);
+    } finally {
+        await stop(app);
+        rmSync(dir, { recursive: true, force: true });
+    }
+});
 async function start(dir, sendConfirmation) {
     const app = createApp({ dataDir: dir, sendConfirmation });
     app.listen(0, '127.0.0.1');

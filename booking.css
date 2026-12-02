@@ -568,3 +568,12 @@
 #business-details-disclosure p:empty { display: none; }
 .guest-flow .panel h2 { font-size: 24px; margin-bottom: 16px; }
 .guest-flow label[for="booking-date"] { margin-top: 16px; }
+.business-rating { font-weight: 600; color: var(--green); margin: 8px 0 16px; }
+.business-reviews { margin-bottom: 20px; }
+.business-reviews summary { cursor: pointer; font-weight: 600; }
+.business-reviews form { margin-top: 16px; }
+.review-stars { display: flex; flex-wrap: wrap; gap: 12px; border: 0; padding: 8px 0 16px; }
+.review-stars label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+.review-stars input { width: auto; margin: 0; accent-color: var(--green); }
+.guest-review { padding: 14px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.guest-review p { margin: 6px 0 0; white-space: pre-wrap; }
