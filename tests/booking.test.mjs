@@ -18,8 +18,8 @@ const profile = {
     bio: 'Our shop',
     timezone: 'America/Toronto'
 };
-async function start(dir) {
-    const app = createApp({ dataDir: dir });
+async function start(dir, sendConfirmation) {
+    const app = createApp({ dataDir: dir, sendConfirmation });
     app.listen(0, '127.0.0.1');
     await once(app, 'listening');
     return app;
@@ -36,7 +36,15 @@ function client(app) {
 }
 test('guest slots, atomic booking, private owner schedule, cancellations, and service snapshots', async () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'bookbooth-booking-'));
-    let app = await start(dir), request = client(app);
+    let emails = 0;
+    const sender = async () => {
+        emails++;
+        // Allow another request to run while email delivery is in progress.
+        await new Promise(resolve => setTimeout(resolve, 20));
+        if (emails > 1) throw new Error('Simulated email failure');
+        return 'sent';
+    };
+    let app = await start(dir, sender), request = client(app);
     try {
         const owner = await request('/api/register', 'POST', { email: 'private-owner@example.test', password: 'a long owner passphrase', profile });
         assert.equal(owner.status, 201);
@@ -81,10 +89,12 @@ test('guest slots, atomic booking, private owner schedule, cancellations, and se
         assert.deepEqual(results.map(r => r.status).sort(), [201, 409]);
         const success = results.find(r => r.status === 201), successPayload = results[0].status === 201 ? payload : { ...payload, requestKey: 'request-key-bbbbbbbbbbbbbbbb' };
         assert.equal(success.data.payment, 'Pay in person');
+        assert.equal(success.data.emailStatus, 'sent');
         assert.equal(success.data.priceCents, 3500);
         const replay = await request(`${base}/bookings`, 'POST', successPayload);
         assert.equal(replay.status, 200);
         assert.equal(replay.data.id, success.data.id);
+        assert.equal(emails, 1, 'A repeated booking must not send a second email');
         assert.equal((await request(`${base}/bookings`, 'POST', { ...successPayload, guestName: 'Changed' })).status, 409);
         slots = (await request(`${base}/slots?service=${service.id}&date=${date}`)).data.slots;
         assert.ok(!slots.some(s => s.time === '09:00' || s.time === '09:15'));
@@ -108,6 +118,8 @@ test('guest slots, atomic booking, private owner schedule, cancellations, and se
         const info2 = (await request(base)).data;
         const rebook = await request(`${base}/bookings`, 'POST', { ...payload, serviceVersion: info2.services[0].version, requestKey: 'request-key-dddddddddddddddd' });
         assert.equal(rebook.status, 201);
+        assert.equal(rebook.data.emailStatus, 'failed');
+        assert.equal(emails, 2);
         assert.equal(rebook.data.priceCents, 4000);
         // A forged off-grid slot or empty contact information never creates a booking.
         assert.equal((await request(`${base}/bookings`, 'POST', {

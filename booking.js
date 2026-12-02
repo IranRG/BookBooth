@@ -160,6 +160,13 @@ getElement('#guest-booking-form').addEventListener('submit', async (event) => {
         getElement('#booking-confirmation').hidden = false;
         const details = getElement('#confirmation-details');
         details.replaceChildren();
+        const emailMessages = {
+            sent: 'Your confirmation email has been submitted for delivery. Check your inbox and spam folder.',
+            preview: 'Demo mode: an email preview was saved. No email was sent.',
+            pending: 'Your booking is confirmed. Email delivery has not been confirmed yet.',
+            failed: 'Your booking is confirmed, but we could not confirm email delivery. Keep your reference.'
+        };
+        getElement('#confirmation-email').textContent = emailMessages[booked.emailStatus] || 'Your booking is confirmed. Keep your reference.';
         for (const [name, value] of [['Business', business.businessName], ['Service', `${booked.serviceName} · ${booked.duration} minutes`], ['When', visitLabel(booked.start)], ['For', booked.guestName], ['Total', `${money(booked.priceCents)} CAD · Pay in person`], ['Booking reference', booked.id.toUpperCase()]]) {
             const p = makeElement('p');
             p.append(makeElement('strong', '', `${name}: `), document.createTextNode(value));

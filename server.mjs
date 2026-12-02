@@ -1,8 +1,10 @@
 import http from 'node:http';
+import { createConfirmationSender } from './email.mjs';
+import { loadEnvFile } from 'node:process';
 import { openStore } from './store.mjs';
 import { randomBytes, createHash, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { localParts, validDate, addDays, availableSlots } from './scheduling.mjs';
@@ -135,7 +137,8 @@ async function readJson(req) {
         throw new HttpError(400, 'Invalid JSON.');
     }
 }
-export function createApp({ dataDir = path.join(root, '.data'), secureCookies = false } = {}) {
+export function createApp({ dataDir = path.join(root, '.data'), secureCookies = false,
+    sendConfirmation = createConfirmationSender({ dataDir }) } = {}) {
     const store = openStore(dataDir);
     function removeSession(tokenHash) {
         const data = store.read();
@@ -241,6 +244,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
     function bookingView(b) {
         return {
             id: b.id,
+            emailStatus: b.email_status || 'unavailable',
             serviceName: b.service_name,
             duration: b.duration,
             priceCents: b.price_cents,
@@ -337,6 +341,7 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                             guest_phone: guestPhone,
                             notes,
                             status: 'confirmed',
+                            email_status: 'pending',
                             request_key: hash(key),
                             request_fingerprint: fingerprint,
                             created_at: Date.now()
@@ -344,7 +349,21 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
                         const data = store.read();
                         data.bookings.push(booked);
                         store.save(data);
-                        return json(res, 201, bookingView(booked));
+                        // Save first. Email failure must never undo a reserved appointment.
+                        let emailStatus;
+                        try {
+                            emailStatus = await sendConfirmation(booked, fresh.profile);
+                        }
+                        catch {
+                            emailStatus = 'failed';
+                            console.error('Booking saved, but confirmation email could not be sent.');
+                        }
+                        // Re-read after awaiting: other bookings or cancellations may have happened.
+                        const latest = store.read();
+                        const savedBooking = latest.bookings.find(item => item.id === id);
+                        savedBooking.email_status = emailStatus;
+                        store.save(latest);
+                        return json(res, 201, bookingView(savedBooking));
                     }
                 }
                 if (pathname === '/api/appointments' && req.method === 'GET') {
@@ -473,7 +492,11 @@ export function createApp({ dataDir = path.join(root, '.data'), secureCookies = 
     return server;
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const envFile = path.join(root, '.env');
+    if (existsSync(envFile)) loadEnvFile(envFile);
     const port = Number(process.env.PORT || 3000);
-    const server = createApp({ dataDir: process.env.BOOKBOOTH_DATA_DIR || path.join(root, '.data') });
+    const dataDir = process.env.BOOKBOOTH_DATA_DIR || path.join(root, '.data');
+    const server = createApp({ dataDir,
+        sendConfirmation: createConfirmationSender({ dataDir, env: process.env }) });
     server.listen(port, '127.0.0.1', () => console.log(`BookBooth is ready: http://localhost:${server.address().port}`));
 }

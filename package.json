@@ -3,9 +3,14 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24.0.0" },
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test tests/account.test.mjs tests/booking.test.mjs"
+    "test": "node --test tests/account.test.mjs tests/booking.test.mjs tests/email.test.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "10.6.3"
   }
 }

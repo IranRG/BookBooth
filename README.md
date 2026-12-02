@@ -9,10 +9,11 @@ BookBooth helps an independent barber or business owner set working hours and ac
 Install Node.js 24 or newer. In the folder containing `server.mjs`, run:
 
 ```text
+npm install
 node server.mjs
 ```
 
-Open http://localhost:3000. On Windows you can also double-click `Start-BookBooth.cmd`. Keep the terminal open while using the site, and press Ctrl+C to stop. No packages, external API keys, or database installation are needed.
+Open http://localhost:3000. After installing dependencies, on Windows you can also double-click `Start-BookBooth.cmd`. Keep the terminal open while using the site, and press Ctrl+C to stop. Nodemailer is the only installed package; it handles Gmail sending. No database installation is needed.
 
 ## Try the main workflow
 
@@ -21,6 +22,21 @@ Open http://localhost:3000. On Windows you can also double-click `Start-BookBoot
 3. Choose a service and an available date/time, enter guest contact details, and confirm. Save the booking reference.
 4. Return to **Your appointments**, choose that date and refresh. The card shows the service, guest, time, and in-person price. Cancelling an upcoming appointment releases the slot.
 5. To try service CRUD, add a service, save, edit its duration, save, and then remove it and save again. Keep at least one service if guest bookings are enabled.
+
+## Booking confirmation emails
+
+By default, new bookings save an email preview in `.data/emails/<booking-id>.txt`. No email is sent in preview mode. These files contain guest details and remain private and ignored by Git.
+
+To send through your Gmail account (localhost works):
+
+1. Enable 2-Step Verification on your Google account, then create an app password named BookBooth at https://myaccount.google.com/apppasswords. Google explains requirements and account restrictions at https://support.google.com/accounts/answer/185833/sign-in-with-app-passwords. Some school/work accounts do not allow app passwords.
+2. Copy `.env.example` to `.env` next to `server.mjs` (or edit the existing `.env`). Keep this file private.
+3. Set `EMAIL_MODE=gmail`, `GMAIL_USER` to your Gmail address, and `GMAIL_APP_PASSWORD` to the generated app password, not your normal Google password. Spaces in the app password are removed automatically. All business confirmations are sent from this one configured account.
+4. Restart the server. Make a booking using your own email address to test delivery. Do not commit `.env` or paste your key into browser JavaScript.
+
+`email.mjs` formats a plain-text confirmation. Nodemailer connects securely to Gmail and sends it to the booking guest. The `.env` file is loaded only when starting the server directly; automated tests use previews or fake senders, never real email. This email package is an additional backend concept beyond the original course examples. The original Resend option remains available with `EMAIL_MODE=resend`, `RESEND_API_KEY` and `EMAIL_FROM`.
+
+The server reserves the appointment before contacting the email service. It records the email result separately, so delivery failure does not cancel the booking. A repeated booking request returns the original booking without sending another email. Resend also receives a duplicate-prevention key; Gmail relies on the server's saved booking check. An accepted email may still bounce or go to spam; the site does not track final delivery. Cancellation emails and automatic retries are not implemented. If the server stops during delivery, the email status may remain pending; the reservation stays saved.
 
 ## How the parts fit together
 
